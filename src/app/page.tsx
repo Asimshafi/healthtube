@@ -10,16 +10,24 @@ import {
   ShieldAlert,
   Sparkles,
 } from "lucide-react";
-import { DEMO_CATEGORIES, DEMO_VIDEOS } from "@/data/demo-health-data";
+import {
+  getCategories,
+  getPublishedVideos,
+  getViewerSession,
+} from "@/lib/supabase/repository";
 import { MedicalDisclaimerBanner } from "@/components/MedicalDisclaimerBanner";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { VideoCard } from "@/components/VideoCard";
 import { CategoryGrid } from "@/components/CategoryGrid";
 
-export default function HomePage() {
-  const categories = DEMO_CATEGORIES;
-  const publishedVideos = DEMO_VIDEOS.filter((v) => v.status === "published");
+export default async function HomePage() {
+  const [{ categories }, { videos: publishedVideos }, session] =
+    await Promise.all([
+      getCategories(),
+      getPublishedVideos(),
+      getViewerSession(),
+    ]);
 
   const featuredVideos = publishedVideos.filter((v) => v.is_featured).slice(0, 3);
   const trendingVideos = publishedVideos.filter((v) => v.is_trending).slice(0, 4);
@@ -41,7 +49,10 @@ export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
       <MedicalDisclaimerBanner />
-      <Navbar />
+      <Navbar
+        userEmail={session.email}
+        isAdmin={session.profile?.role === "admin"}
+      />
 
       <main className="flex-1">
         {/* Editorial Hero Section */}

@@ -22,6 +22,7 @@ export interface HealthVideo {
   title: string;
   youtube_video_id: string;
   youtube_url: string;
+  custom_thumbnail_url?: string | null;
   short_description: string;
   detailed_summary: string;
   key_takeaways: string[];

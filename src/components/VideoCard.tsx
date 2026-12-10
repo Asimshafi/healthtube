@@ -9,7 +9,9 @@ interface VideoCardProps {
 }
 
 export function VideoCard({ video, featured = false }: VideoCardProps) {
-  const thumbnailUrl = `https://i.ytimg.com/vi/${video.youtube_video_id}/hqdefault.jpg`;
+  const thumbnailUrl =
+    video.custom_thumbnail_url ||
+    `https://i.ytimg.com/vi/${video.youtube_video_id}/hqdefault.jpg`;
 
   return (
     <article

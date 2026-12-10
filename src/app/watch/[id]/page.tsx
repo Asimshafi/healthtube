@@ -15,12 +15,18 @@ import {
   ShieldAlert,
   ShieldQuestion,
 } from "lucide-react";
-import { DEMO_VIDEOS } from "@/data/demo-health-data";
+import {
+  getPublishedVideos,
+  getVideoByIdOrSlug,
+  getViewerSession,
+  isVideoSavedByUser,
+} from "@/lib/supabase/repository";
 import { MedicalDisclaimerBanner } from "@/components/MedicalDisclaimerBanner";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { YouTubePlayer } from "@/components/YouTubePlayer";
 import { TrustBadges } from "@/components/TrustBadges";
+import { SaveVideoButton } from "@/components/SaveVideoButton";
 
 interface WatchPageProps {
   params: Promise<{ id: string }>;
@@ -29,12 +35,17 @@ interface WatchPageProps {
 export default async function WatchVideoPage({ params }: WatchPageProps) {
   const { id } = await params;
 
-  const publishedVideos = DEMO_VIDEOS.filter((v) => v.status === "published");
-  const video = publishedVideos.find((v) => v.id === id || v.slug === id);
+  const [video, { videos: publishedVideos }, session] = await Promise.all([
+    getVideoByIdOrSlug(id),
+    getPublishedVideos(),
+    getViewerSession(),
+  ]);
 
   if (!video) {
     notFound();
   }
+
+  const initialSaved = await isVideoSavedByUser(session.userId, video.id);
 
   // Related videos: same category first, then featured/trending fallbacks
   const sameCategory = publishedVideos.filter(
@@ -57,7 +68,10 @@ export default async function WatchVideoPage({ params }: WatchPageProps) {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
       <MedicalDisclaimerBanner />
-      <Navbar />
+      <Navbar
+        userEmail={session.email}
+        isAdmin={session.profile?.role === "admin"}
+      />
 
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {/* Breadcrumb */}
@@ -139,15 +153,23 @@ export default async function WatchVideoPage({ params }: WatchPageProps) {
                   </p>
                 </div>
 
-                <a
-                  href={video.source_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-navy-900 hover:border-medical-600 hover:text-medical-700 transition-colors"
-                >
-                  <span>Verify Original Source</span>
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <SaveVideoButton
+                    videoId={video.id}
+                    userId={session.userId}
+                    initialSaved={initialSaved}
+                    supabaseConfigured={session.configured}
+                  />
+                  <a
+                    href={video.source_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-navy-900 hover:border-medical-600 hover:text-medical-700 transition-colors"
+                  >
+                    <span>Verify Original Source</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </div>
               </div>
             </div>
 

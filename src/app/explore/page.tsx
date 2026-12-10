@@ -6,7 +6,11 @@ import {
   SlidersHorizontal,
   VideoOff,
 } from "lucide-react";
-import { DEMO_CATEGORIES, DEMO_VIDEOS } from "@/data/demo-health-data";
+import {
+  getCategories,
+  getPublishedVideos,
+  getViewerSession,
+} from "@/lib/supabase/repository";
 import { MedicalDisclaimerBanner } from "@/components/MedicalDisclaimerBanner";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -23,15 +27,20 @@ interface ExplorePageProps {
 }
 
 export default async function ExplorePage({ searchParams }: ExplorePageProps) {
-  const params = await searchParams;
+  const [params, { categories }, { videos: allPublished }, session] =
+    await Promise.all([
+      searchParams,
+      getCategories(),
+      getPublishedVideos(),
+      getViewerSession(),
+    ]);
   const query = (params.q ?? "").trim();
   const activeCategory = (params.category ?? "").trim();
   const activeSort = (params.sort ?? "featured").trim();
   const activeFilter = (params.filter ?? "").trim();
   const activeTrust = (params.trust ?? "all").trim();
 
-  const categories = DEMO_CATEGORIES;
-  let videos = DEMO_VIDEOS.filter((v) => v.status === "published");
+  let videos = allPublished;
 
   // Category filter
   if (activeCategory) {
@@ -118,7 +127,11 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
       <MedicalDisclaimerBanner />
-      <Navbar defaultQuery={query} />
+      <Navbar
+        defaultQuery={query}
+        userEmail={session.email}
+        isAdmin={session.profile?.role === "admin"}
+      />
 
       <main className="flex-1">
         {/* Discovery Header */}
