@@ -43,16 +43,16 @@ interface RawVideoRow {
   is_demo_data: boolean;
   published_at: string;
   created_at: string;
-  categories?: RawCategoryJoin | RawCategoryJoin[] | null;
+  ht_categories?: RawCategoryJoin | RawCategoryJoin[] | null;
 }
 
 function mapVideoRow(
   row: RawVideoRow,
   categoriesFallback: HealthCategory[]
 ): HealthVideo & { custom_thumbnail_url?: string | null } {
-  const joinedCat = Array.isArray(row.categories)
-    ? row.categories[0]
-    : row.categories;
+  const joinedCat = Array.isArray(row.ht_categories)
+    ? row.ht_categories[0]
+    : row.ht_categories;
   const matchedFallback = categoriesFallback.find(
     (c) => c.id === row.category_id
   );
@@ -114,7 +114,7 @@ export async function getViewerSession(): Promise<{
     }
 
     const { data: profileRow } = await supabase
-      .from("profiles")
+      .from("ht_profiles")
       .select("id, email, full_name, role, created_at")
       .eq("id", user.id)
       .maybeSingle();
@@ -161,7 +161,7 @@ export async function getCategories(): Promise<{
     }
 
     const { data, error } = await supabase
-      .from("categories")
+      .from("ht_categories")
       .select("id, slug, name, description, icon_name, display_order")
       .order("display_order", { ascending: true });
 
@@ -198,7 +198,7 @@ export async function getPublishedVideos(): Promise<{
     }
 
     const { data, error } = await supabase
-      .from("videos")
+      .from("ht_videos")
       .select(
         `
         id, slug, title, youtube_video_id, youtube_url, custom_thumbnail_url,
@@ -209,7 +209,7 @@ export async function getPublishedVideos(): Promise<{
         editorial_review_status, editorial_review_notes, reviewed_at,
         status, is_featured, is_trending, is_demo_data,
         published_at, created_at,
-        categories ( id, slug, name )
+        ht_categories ( id, slug, name )
       `
       )
       .eq("status", "published")
@@ -254,7 +254,7 @@ export async function getVideoByIdOrSlug(
             idOrSlug
           );
         const query = supabase
-          .from("videos")
+          .from("ht_videos")
           .select(
             `
             id, slug, title, youtube_video_id, youtube_url, custom_thumbnail_url,
@@ -265,7 +265,7 @@ export async function getVideoByIdOrSlug(
             editorial_review_status, editorial_review_notes, reviewed_at,
             status, is_featured, is_trending, is_demo_data,
             published_at, created_at,
-            categories ( id, slug, name )
+            ht_categories ( id, slug, name )
           `
           );
 
@@ -301,7 +301,7 @@ export async function isVideoSavedByUser(
     const supabase = await createSupabaseServerClient();
     if (!supabase) return false;
     const { data } = await supabase
-      .from("saved_videos")
+      .from("ht_saved_videos")
       .select("id")
       .eq("user_id", userId)
       .eq("video_id", videoId)
@@ -323,12 +323,12 @@ export async function getUserSavedVideos(
     const { categories } = await getCategories();
 
     const { data, error } = await supabase
-      .from("saved_videos")
+      .from("ht_saved_videos")
       .select(
         `
         id,
         created_at,
-        videos (
+        ht_videos (
           id, slug, title, youtube_video_id, youtube_url, custom_thumbnail_url,
           short_description, detailed_summary, key_takeaways,
           creator_name, creator_role_label, source_organization, source_url,
@@ -337,7 +337,7 @@ export async function getUserSavedVideos(
           editorial_review_status, editorial_review_notes, reviewed_at,
           status, is_featured, is_trending, is_demo_data,
           published_at, created_at,
-          categories ( id, slug, name )
+          ht_categories ( id, slug, name )
         )
       `
       )
@@ -348,9 +348,11 @@ export async function getUserSavedVideos(
 
     const results: HealthVideo[] = [];
     for (const item of data as unknown as Array<{
-      videos: RawVideoRow | RawVideoRow[] | null;
+      ht_videos: RawVideoRow | RawVideoRow[] | null;
     }>) {
-      const rawVid = Array.isArray(item.videos) ? item.videos[0] : item.videos;
+      const rawVid = Array.isArray(item.ht_videos)
+        ? item.ht_videos[0]
+        : item.ht_videos;
       if (rawVid) {
         results.push(mapVideoRow(rawVid, categories));
       }
@@ -370,7 +372,7 @@ export async function getAdminVideos(): Promise<HealthVideo[]> {
     const { categories } = await getCategories();
 
     const { data, error } = await supabase
-      .from("videos")
+      .from("ht_videos")
       .select(
         `
         id, slug, title, youtube_video_id, youtube_url, custom_thumbnail_url,
@@ -381,7 +383,7 @@ export async function getAdminVideos(): Promise<HealthVideo[]> {
         editorial_review_status, editorial_review_notes, reviewed_at,
         status, is_featured, is_trending, is_demo_data,
         published_at, created_at,
-        categories ( id, slug, name )
+        ht_categories ( id, slug, name )
       `
       )
       .order("created_at", { ascending: false });

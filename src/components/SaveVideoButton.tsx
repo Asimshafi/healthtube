@@ -53,7 +53,7 @@ export function SaveVideoButton({
     try {
       if (saved) {
         const { error } = await supabase
-          .from("saved_videos")
+          .from("ht_saved_videos")
           .delete()
           .eq("user_id", userId)
           .eq("video_id", videoId);
@@ -61,7 +61,7 @@ export function SaveVideoButton({
         setSaved(false);
       } else {
         const { error } = await supabase
-          .from("saved_videos")
+          .from("ht_saved_videos")
           .insert({ user_id: userId, video_id: videoId });
         if (error) throw error;
         setSaved(true);

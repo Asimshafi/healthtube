@@ -104,7 +104,7 @@ export default async function AdminPage() {
                     </span>
                   </div>
                   <pre className="overflow-x-auto font-mono text-xs text-slate-100">
-                    {`update public.profiles\nset role = 'admin'\nwhere email = '${session.email}';`}
+                    {`update public.ht_profiles\nset role = 'admin'\nwhere email = '${session.email}';`}
                   </pre>
                 </div>
               </div>

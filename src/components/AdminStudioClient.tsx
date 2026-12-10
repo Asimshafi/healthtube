@@ -168,12 +168,12 @@ export function AdminStudioClient({
         const ext = thumbnailFile.name.split(".").pop() || "jpg";
         const filePath = `${ytId}-${Date.now()}.${ext}`;
         const { error: uploadErr } = await supabase.storage
-          .from("video-thumbnails")
+          .from("ht-video-thumbnails")
           .upload(filePath, thumbnailFile, { upsert: true });
         if (uploadErr) throw uploadErr;
 
         const { data: pubUrl } = supabase.storage
-          .from("video-thumbnails")
+          .from("ht-video-thumbnails")
           .getPublicUrl(filePath);
         customThumbnailUrl = pubUrl.publicUrl;
       }
@@ -227,7 +227,7 @@ export function AdminStudioClient({
 
       if (editingId) {
         const { error } = await supabase
-          .from("videos")
+          .from("ht_videos")
           .update(payload)
           .eq("id", editingId);
         if (error) throw error;
@@ -237,7 +237,7 @@ export function AdminStudioClient({
         payload.created_by = adminUserId;
         payload.published_at = new Date().toISOString();
 
-        const { error } = await supabase.from("videos").insert(payload);
+        const { error } = await supabase.from("ht_videos").insert(payload);
         if (error) throw error;
         setSuccessMsg("New educational video added to HealthTube catalog.");
       }
@@ -265,7 +265,7 @@ export function AdminStudioClient({
     setSuccessMsg(null);
 
     const { error } = await supabase
-      .from("videos")
+      .from("ht_videos")
       .update({
         status: nextStatus,
         published_at:
@@ -288,7 +288,7 @@ export function AdminStudioClient({
     const supabase = createSupabaseBrowserClient();
     if (!supabase) return;
 
-    const { error } = await supabase.from("videos").delete().eq("id", videoId);
+    const { error } = await supabase.from("ht_videos").delete().eq("id", videoId);
     if (error) {
       setErrorMsg(error.message);
     } else {
