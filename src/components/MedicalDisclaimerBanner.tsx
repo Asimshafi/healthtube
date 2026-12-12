@@ -1,28 +1,40 @@
-import { AlertTriangle, ShieldAlert } from "lucide-react";
+import Link from "next/link";
+import { Flag, PhoneCall, ShieldAlert } from "lucide-react";
 
 export function MedicalDisclaimerBanner() {
   return (
     <div
       role="region"
-      aria-label="Educational Medical Disclaimer"
-      className="bg-navy-950 text-slate-200 border-b border-navy-800 text-xs"
+      aria-label="Patient Safety & Medical Disclaimer"
+      className="no-print bg-navy-950 text-slate-100 border-b border-navy-800 text-xs"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <ShieldAlert className="h-3.5 w-3.5 text-medical-500 shrink-0" />
+          <ShieldAlert className="h-4 w-4 text-medical-500 shrink-0" />
           <p className="leading-snug">
-            <strong className="font-semibold text-white">
-              Educational Information Only:
+            <strong className="font-bold text-white">
+              Educational Health Library:
             </strong>{" "}
-            HealthTube does not provide medical diagnosis, clinical advice, or
-            treatment prescriptions. Always consult a qualified healthcare
-            professional.
+            Not a substitute for a qualified doctor or clinical examination.{" "}
+            <span className="hidden md:inline text-slate-300">
+              Never start or stop prescribed medicines without medical advice.
+            </span>
           </p>
         </div>
-        <span className="inline-flex items-center gap-1 rounded bg-navy-800 px-2 py-0.5 text-[11px] font-medium text-amber-300 border border-navy-700">
-          <AlertTriangle className="h-3 w-3" />
-          Curated Demo Dataset Clearly Labeled
-        </span>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1 rounded-full bg-red-950/90 border border-red-800 px-2.5 py-0.5 text-[11px] font-semibold text-red-200">
+            <PhoneCall className="h-3 w-3 text-red-400" />
+            Emergency: Rescue 1122 / 115
+          </span>
+          <Link
+            href="/report-misinformation"
+            className="inline-flex items-center gap-1 rounded-full bg-navy-800 border border-navy-700 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300 hover:bg-navy-700 transition-colors"
+          >
+            <Flag className="h-3 w-3" />
+            Report Misinformation
+          </Link>
+        </div>
       </div>
     </div>
   );
