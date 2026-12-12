@@ -43,6 +43,12 @@ export interface HealthVideo {
   is_featured: boolean;
   is_trending: boolean;
   is_demo_data: boolean;
+  medical_specialty?: string;
+  language_code?: string;
+  video_module_category?: string;
+  disease_id?: string | null;
+  is_source_verified?: boolean;
+  is_clinically_reviewed?: boolean;
   published_at: string;
   created_at: string;
 }

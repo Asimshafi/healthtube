@@ -10,11 +10,17 @@ import {
   ClipboardCheck,
   Clock,
   ExternalLink,
+  Flag,
   Info,
   Play,
   ShieldAlert,
   ShieldQuestion,
+  Stethoscope,
 } from "lucide-react";
+import {
+  getPublishedDiseases,
+  getUserGovernanceRoles,
+} from "@/lib/supabase/clinical-repository";
 import {
   getPublishedVideos,
   getVideoByIdOrSlug,
@@ -35,16 +41,24 @@ interface WatchPageProps {
 export default async function WatchVideoPage({ params }: WatchPageProps) {
   const { id } = await params;
 
-  const [video, { videos: publishedVideos }, session] = await Promise.all([
-    getVideoByIdOrSlug(id),
-    getPublishedVideos(),
-    getViewerSession(),
-  ]);
+  const [video, { videos: publishedVideos }, session, allDiseases] =
+    await Promise.all([
+      getVideoByIdOrSlug(id),
+      getPublishedVideos(),
+      getViewerSession(),
+      getPublishedDiseases(),
+    ]);
 
   if (!video) {
     notFound();
   }
 
+  const roles = await getUserGovernanceRoles(session.userId);
+  const linkedDisease = allDiseases.find(
+    (d) =>
+      (video.disease_id && d.id === video.disease_id) ||
+      d.slug.startsWith(video.category_slug)
+  );
   const initialSaved = await isVideoSavedByUser(session.userId, video.id);
 
   // Related videos: same category first, then featured/trending fallbacks
@@ -70,7 +84,7 @@ export default async function WatchVideoPage({ params }: WatchPageProps) {
       <MedicalDisclaimerBanner />
       <Navbar
         userEmail={session.email}
-        isAdmin={session.profile?.role === "admin"}
+        isAdmin={roles.length > 0}
       />
 
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
@@ -110,12 +124,20 @@ export default async function WatchVideoPage({ params }: WatchPageProps) {
             {/* Video Title & Header Card */}
             <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <Link
-                  href={`/explore?category=${video.category_slug}`}
-                  className="rounded-full bg-medical-50 border border-medical-100 px-3 py-1 text-xs font-bold text-medical-700 hover:bg-medical-100 transition-colors"
-                >
-                  {video.category_name}
-                </Link>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href={`/videos?topic=${video.category_slug}`}
+                    className="rounded-full bg-clinical-50 border border-clinical-100 px-3 py-1 text-xs font-bold text-clinical-700 hover:bg-clinical-100 transition-colors"
+                  >
+                    {video.category_name}
+                  </Link>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700">
+                    Specialty: {video.medical_specialty ?? "general-medicine"}
+                  </span>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold uppercase text-slate-700">
+                    Lang: {video.language_code ?? "en"}
+                  </span>
+                </div>
                 <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
                   <Calendar className="h-3.5 w-3.5" />
                   Indexed {formattedDate}
@@ -164,13 +186,38 @@ export default async function WatchVideoPage({ params }: WatchPageProps) {
                     href={video.source_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-navy-900 hover:border-medical-600 hover:text-medical-700 transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-navy-900 hover:border-clinical-600 hover:text-clinical-700 transition-colors"
                   >
                     <span>Verify Original Source</span>
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
+                  <Link
+                    href={`/report-misinformation?type=video&slug=${encodeURIComponent(video.slug)}&title=${encodeURIComponent(video.title)}`}
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-950 hover:bg-amber-100"
+                  >
+                    <Flag className="h-3.5 w-3.5 text-amber-700" />
+                    <span>Report Video</span>
+                  </Link>
                 </div>
               </div>
+
+              {linkedDisease && (
+                <div className="mt-4 rounded-xl border border-clinical-100 bg-clinical-50/70 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div className="flex items-center gap-2">
+                    <Stethoscope className="h-4 w-4 text-clinical-700 shrink-0" />
+                    <span className="font-semibold text-navy-950">
+                      Connected Structured Condition Guide:{" "}
+                      <strong>{linkedDisease.name}</strong>
+                    </span>
+                  </div>
+                  <Link
+                    href={`/diseases/${linkedDisease.slug}`}
+                    className="font-bold text-clinical-700 hover:underline"
+                  >
+                    Open 15-Section Medical Guide &rarr;
+                  </Link>
+                </div>
+              )}
             </div>
 
             {/* Trust & Safety Breakdown: Credential Verification vs Editorial Review */}

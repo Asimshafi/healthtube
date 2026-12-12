@@ -41,6 +41,12 @@ interface RawVideoRow {
   is_featured: boolean;
   is_trending: boolean;
   is_demo_data: boolean;
+  medical_specialty?: string;
+  language_code?: string;
+  video_module_category?: string;
+  disease_id?: string | null;
+  is_source_verified?: boolean;
+  is_clinically_reviewed?: boolean;
   published_at: string;
   created_at: string;
   ht_categories?: RawCategoryJoin | RawCategoryJoin[] | null;
@@ -84,6 +90,12 @@ function mapVideoRow(
     is_featured: row.is_featured,
     is_trending: row.is_trending,
     is_demo_data: row.is_demo_data,
+    medical_specialty: row.medical_specialty ?? "general-medicine",
+    language_code: row.language_code ?? "en",
+    video_module_category: row.video_module_category ?? "diseases_and_conditions",
+    disease_id: row.disease_id ?? null,
+    is_source_verified: row.is_source_verified ?? false,
+    is_clinically_reviewed: row.is_clinically_reviewed ?? false,
     published_at: row.published_at,
     created_at: row.created_at,
   };
@@ -208,6 +220,7 @@ export async function getPublishedVideos(): Promise<{
         credential_status, credential_notes,
         editorial_review_status, editorial_review_notes, reviewed_at,
         status, is_featured, is_trending, is_demo_data,
+        medical_specialty, language_code, video_module_category, disease_id, is_source_verified, is_clinically_reviewed,
         published_at, created_at,
         ht_categories ( id, slug, name )
       `
@@ -382,6 +395,7 @@ export async function getAdminVideos(): Promise<HealthVideo[]> {
         credential_status, credential_notes,
         editorial_review_status, editorial_review_notes, reviewed_at,
         status, is_featured, is_trending, is_demo_data,
+        medical_specialty, language_code, video_module_category, disease_id, is_source_verified, is_clinically_reviewed,
         published_at, created_at,
         ht_categories ( id, slug, name )
       `
