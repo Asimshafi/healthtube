@@ -1,51 +1,41 @@
-# HealthTube — Healthcare Video Discovery Platform
+# HealthTube — Trusted Digital Health Education & Information Platform
 
-Built by **Mate Technologies** for **Supabase Builder Day Peshawar**.
+Built by **Mate Technologies** • Live at **https://healthtube.vercel.app**
 
-HealthTube is an editorially curated healthcare education video discovery platform helping patients, medical students, and the general public discover trustworthy educational videos about diseases, prevention, symptoms, treatments, and healthy living.
+HealthTube is a patient-first, evidence-based digital health library designed to help patients, caregivers, and underserved communities understand diseases, warning signs, investigations, treatments, and preventive care in simple language—without being misled by unverified online claims, fake credentials, or unproven remedies.
 
-## Tech Stack
+---
 
-- **Framework:** Next.js 15 (App Router) + TypeScript
-- **Styling:** Tailwind CSS v4 (Medical Green, Dark Navy, Crisp White editorial palette)
-- **Backend & Database:** Supabase PostgreSQL with Row Level Security (RLS)
-- **Authentication:** Supabase Auth (Email/Password + saved videos & protected admin curation workflow)
-- **Video Playback:** Privacy-enhanced YouTube Embedded Player (`youtube-nocookie.com`)
+## Core Principle: Patient Safety First
 
-## Medical & Educational Disclaimer
+HealthTube is an educational information platform, **not** a replacement for a qualified physician, clinical examination, or emergency medical services.
 
-HealthTube provides curated educational health content for informational purposes only. It does **not** provide medical advice, clinical diagnosis, or treatment prescriptions. Always consult a qualified healthcare professional regarding medical conditions.
+1. **Five Integrated Modules:**
+   - **Health Search (`/search`):** Typo-tolerant and multilingual alias search (*Sugar*, *High BP*, *Falij*, *TB*, *Kala Yarkan*, Urdu, Pashto, Arabic) + Web Speech Voice Search + deterministic Red-Flag Emergency Interceptor.
+   - **Disease Library (`/diseases` & `/diseases/[slug]`):** 15-section structured medical guides with one-click **Explain Simply** vs. **Detailed Medical** modes, visual body diagrams, audio/TTS read-aloud, printable clinic summaries, and International vs. Pakistan healthcare guidance.
+   - **HealthTube Videos (`/videos`, `/explore`, `/watch/[id]`):** Authorized `youtube-nocookie.com` embeds categorized across 11 medical education domains with low-bandwidth text mode and bidirectional links to structured disease pages—never ranked by view counts.
+   - **Patient Education (`/education` & `/education/[slug]`):** Plain-language guides to diagnostic tests (*HbA1c*, *GeneXpert*, *Creatinine/eGFR*, *HBsAg*), medicine adherence rules, and separate safety evaluation of unproven traditional/herbal claims.
+   - **Trusted Sources & Clinical Review (`/sources` & `/admin`):** Authoritative source registry (*WHO*, *CDC*, *NIH*, *NHS*, *MedlinePlus*, *NIH Pakistan*, *MoNHSR&C Pakistan*, *AHA*) + 6-role RBAC Governance Console + 8-state editorial lifecycle + immutable audit trail.
+2. **Citation-Grounded AI Health Assistant (`/assistant`):**
+   - Retrieves **only** from approved/published HealthTube medical records, enforces urgent emergency escalation (Rescue 1122 / 115), blocks personal diagnosis and medication dosing/cessation advice, and generates doctor-visit questions with source citations.
+3. **Medical Misinformation Reporting (`/report-misinformation`):**
+   - Public and clinician reporting workflow with automatic `critical_urgent` escalation for dangerous treatment claims and human review triage in `/admin`.
 
-## Getting Started
+---
 
-1. Copy `.env.example` to `.env.local` and add your Supabase project URL and anon key:
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=https://<your-project-ref>.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=<your-anon-key>
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Apply SQL migrations in `supabase/migrations/` (`20261210000001_healthtube_schema_and_rls.sql` and `20261210000002_seed_healthcare_content.sql`) via Supabase CLI (`supabase db push`) or the Supabase SQL Editor.
-4. Promote your administrator account in Supabase SQL Editor:
-   ```sql
-   update public.profiles set role = 'admin' where email = 'your-email@example.com';
-   ```
-5. Start the development server or build for production:
-   ```bash
-   npm run dev
-   npm run build
-   ```
+## Clinical Governance & Honest Status Disclosure
 
-## Architecture & Supabase Features
+- **Zero Fabricated Credentials:** Seeded institutional syntheses are honestly marked `is_source_verified = true` and `is_clinically_reviewed = false` (*Specialist Sign-Off Pending*) until a verified independent specialist approves them via `ht_clinical_reviews`.
+- **Database Safety Triggers:** PostgreSQL triggers block MBBS/medical students or unverified accounts from registering as independent clinical reviewers (`trg_ht_enforce_qualified_reviewer`), enforce specialty matching (`trg_ht_validate_specialty_review`), prevent forging `is_clinically_reviewed = true` (`trg_ht_guard_disease_clinical_flag`), and enforce append-only immutability on `ht_editorial_audit_logs` (`trg_ht_immutable_audit`).
+- **Multilingual Safety:** Critical medical translations (`ht_translations`) require `human_review_status = 'approved'` under RLS before public display (`en`, `ur`, `ps`, `ar`). Semantic vector embeddings (`pgvector`) are available on the database instance for future large-corpus expansion beyond structured FTS + `pg_trgm`.
 
-1. **Supabase PostgreSQL + Row Level Security (RLS):**
-   - `public.categories`, `public.videos`, `public.profiles`, and `public.saved_videos`
-   - Public read access restricted strictly to `status = 'published'` videos
-   - User-isolated `saved_videos` (`auth.uid() = user_id`)
-   - Administrator mutations protected by `public.is_admin()` (`SECURITY DEFINER`)
-2. **Supabase Auth (`@supabase/ssr`):**
-   - Cookie-backed SSR & browser authentication with automatic `on_auth_user_created` profile provisioning trigger
-3. **Supabase Storage (`video-thumbnails`):**
-   - Public-read, admin-write Storage bucket for optional custom editorial video thumbnails
+---
+
+## Development & Verification Commands
+
+```bash
+npm install
+npm run typecheck      # Strict TypeScript verification
+npm run test:safety    # 6-scenario AI medical safety & emergency evaluation suite
+npm run build          # Production Next.js build
+```
